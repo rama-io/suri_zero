@@ -3,9 +3,7 @@ package com.rama.suri_zero.activities;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -23,10 +21,15 @@ import com.rama.suri_zero.objects.Themes;
 import com.rama.suri_zero.services.SuriService;
 import com.rama.suri_zero.widgets.WdRadio;
 import com.rama.suri_zero.widgets.WdRadioGroup;
+import com.rama.suri_zero.widgets.WdTextbox;
 
 import java.util.List;
 
 public class Settings extends BaseActivity {
+
+    private PrefsManager prefs;
+    private WdTextbox zoom;
+
     private static final int[] GESTURE_BUTTON_IDS = {
             R.id.gesture_single_tap,
             R.id.gesture_double_tap,
@@ -40,6 +43,8 @@ public class Settings extends BaseActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
         View root = findViewById(R.id.root);
+        this.zoom = findViewById(R.id.zoom);
+        this.prefs = PrefsManager.getInstance(this);
         SystemBars.applyInsets(root);
         FontManager.apply(root, FontManager.getJersey25(this));
         if (savedInstanceState == null) {
@@ -116,49 +121,21 @@ public class Settings extends BaseActivity {
     }
 
     private void setupZoomSection() {
-        final EditText zoom = findViewById(R.id.zoom);
         zoom.setText(String.valueOf(ZoomManager.getPercent(this)));
-        zoom.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_DONE) {
-                applyZoom();
+        zoom.setOnSaveListener(value -> {
+            int percent;
+            try {
+                percent = ZoomManager.clamp(Integer.parseInt(value.trim()));
+            } catch (NumberFormatException e) {
+                percent = ZoomManager.getPercent(this);
             }
-            return false;
+            prefs.setZoomPercent(percent);
+            zoom.setText(String.valueOf(percent));
+            ZoomManager.apply(this, this.findViewById(R.id.root));
         });
-        zoom.setOnFocusChangeListener((v, hasFocus) -> {
-            if (!hasFocus) {
-                applyZoom();
-            }
-        });
-    }
-
-    private void applyZoom() {
-        saveZoomFromField();
-        ZoomManager.apply(this, findViewById(R.id.root));
-    }
-
-    private void saveZoomFromField() {
-        EditText zoom = findViewById(R.id.zoom);
-        int percent;
-        try {
-            percent = ZoomManager.clamp(Integer.parseInt(zoom.getText().toString().trim()));
-        } catch (NumberFormatException e) {
-            percent = ZoomManager.getPercent(this);
-        }
-        String normalized = String.valueOf(percent);
-        if (!normalized.equals(zoom.getText().toString())) {
-            zoom.setText(normalized);
-        }
-        PrefsManager.getInstance(this).setZoomPercent(percent);
-    }
-
-    @Override
-    protected void onPause() {
-        saveZoomFromField();
-        super.onPause();
     }
 
     private void setupAppearanceSection() {
-        final PrefsManager prefs = PrefsManager.getInstance(this);
         WdRadioGroup themeGroup = findViewById(R.id.theme_group);
         boolean randomMode = PrefTheme.CATPPUCCIN_MOCHA_RANDOM.equals(prefs.getTheme());
         String currentTheme = ThemeManager.currentPalette(this).id;

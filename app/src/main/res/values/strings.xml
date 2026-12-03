@@ -24,7 +24,7 @@
     <string name="btn_save_changes">SAVE CHANGES</string>
     <string name="btn_gesture" translatable="false">%1$s: %2$s</string>
 
-    <string name="label_app_zoom">App Zoom</string>
+    <string name="label_app_zoom">App Zoom (%)</string>
     <string name="label_pick_app">Pick App</string>
     <string name="label_amount_percent">Amount (percent)</string>
     <string name="label_amount_steps">Amount (steps)</string>
@@ -68,4 +68,6 @@
     <string name="toast_need_write_settings">Allow Suri Zero to modify system settings first</string>
     <string name="toast_amount_invalid">Enter an amount between %1$s and %2$s</string>
     <string name="toast_pick_app">Pick an app first</string>
+
+    <string name="alt_save">Save</string>
 </resources>
